@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trans Ideal Transportes - Rogério Gabriel de Oliveira - Gestão de Frota</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis e Cores */
+        :root {
+            --primary-color: #1a237e; /* Azul Escuro */
+            --secondary-color: #f0f4f8; /* Cinza claro */
+            --accent-color: #ffc107; /* Amarelo Dourado */
+            --text-color: #333; /* Texto escuro */
+            --danger-color: #d32f2f; /* Vermelho */
+            --success-color: #388e3c; /* Verde */
+            --info-color: #0288d1; /* Azul claro */
+            --card-bg: #fff; /* Fundo do card */
+            --border-color: #e0e0e0; /* Cor da borda */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        /* Layout Geral */
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 30px;
+            background-color: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        #app-logo {
+            height: 65px;
+            margin-right: 25px;
+        }
+
+        .header-title-group {
+            flex-grow: 1;
+        }
+
+        .header-title-group h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .header-subtitle {
+            margin: 0;
+            font-size: 15px;
+            color: #616161;
+            font-weight: 400;
+        }
+
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* Abas de Navegação */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: var(--primary-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 18px 25px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .tab-button:hover {
+            background-color: #2c387e;
+        }
+
+        .tab-button.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .view {
+            display: none;
+            padding: 20px;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Cards e Formulários */
+        .form-card, .history-card, .checklist-form-card, .checklist-history-card,
+        .driver-form-card, .driver-history-card, .vehicle-form-card, .vehicle-history-card,
+        .tire-form-card, .tire-history-card, .maintenance-form-card, .maintenance-history-card,
+        .fueling-form-card, .fueling-history-card, .service-order-form-card, .service-order-history-card,
+        .user-form-card, .user-history-card, .report-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(26, 35, 126, 0.2);
+        }
+
+        .form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+            background-color: #eceff1;
+            cursor: not-allowed;
+        }
+        
+        /* Nova classe para alinhar campos lado a lado */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .submit-btn {
+            padding: 12px 24px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .submit-btn.primary { background-color: var(--primary-color); }
+        .submit-btn.primary:hover { background-color: #2c387e; }
+        .submit-btn.cancel-btn { background-color: #757575; }
+        .submit-btn.cancel-btn:hover { background-color: #5d5d5d; }
+        .submit-btn.info { background-color: var(--info-color); }
+        .submit-btn.info:hover { background-color: #0277bd; }
+        .submit-btn:disabled { background-color: #bdbdbd; cursor: not-allowed; }
+
+        /* Estilos de Tabela */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 15px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #e8eaf6;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        .action-column {
+            width: 1%;
+            white-space: nowrap;
+        }
+
+        .action-button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: background-color 0.2s ease;
+        }
+
+        .action-button.info { background-color: var(--info-color); }
+        .action-button.info:hover { background-color: #0277bd; }
+        .action-button.danger { background-color: var(--danger-color); }
+        .action-button.danger:hover { background-color: #b71c1c; }
+        .action-button.secondary { background-color: #757575; }
+        .action-button.secondary:hover { background-color: #5d5d5d; }
+        .action-button.success { background-color: var(--success-color); }
+        .action-button.success:hover { background-color: #2e7d32; }
+
+        .status-ok { color: var(--success-color); font-weight: 700; }
+        .status-nok { color: var(--danger-color); font-weight: 700; }
+        .status-active { color: var(--success-color); }
+        .status-inactive { color: var(--danger-color); }
+        .status-aberta { color: #ff9800; font-weight: 700; }
+        .status-concluida { color: var(--success-color); font-weight: 700; }
+        .status-em-estoque { color: #039be5; font-weight: 700; }
+        .status-montado { color: var(--success-color); font-weight: 700; }
+        .status-desmontado { color: var(--danger-color); font-weight: 700; }
+        .status-sucateado { color: #5d5d5d; font-weight: 700; }
+        .status-consertado { color: #00bcd4; font-weight: 700; }
+        .status-recapagem { color: #9c27b0; font-weight: 700; }
+
+        /* Tela de Login */
+        #login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--primary-color);
+        }
+
+        #login-card {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        #login-card h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            width: 90%;
+            max-width: 650px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #9e9e9e;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #424242;
+        }
+
+        /* Checklist */
+        .checklist-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .checklist-table {
+            width: 100%;
+            min-width: 700px;
+        }
+
+        .checklist-table .conditions-cell {
+            width: 190px;
+        }
+
+        .checklist-table .comments-cell {
+            width: 350px;
+        }
+
+        .checklist-table .status-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: #fafafa;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 13px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .checklist-table .status-btn:hover {
+            background-color: #e8eaf6;
+        }
+
+        .checklist-table .status-btn.selected-good {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .checklist-table .status-btn.selected-regular {
+            background-color: #ff9800;
+            color: white;
+            border-color: #ff9800;
+        }
+
+        .checklist-table .status-btn.selected-bad {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        /* Relatórios e Filtros */
+        .report-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            margin-bottom: 25px;
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .report-filters .form-group {
+            flex: 1;
+            min-width: 150px;
+            margin-bottom: 0;
+        }
+
+        .report-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+        
+        .report-output {
+            margin-top: 25px;
+        }
+
+        #report-output table {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* Pneus */
+        #tire-actions-container {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .action-card {
+            background-color: #e3f2fd;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #90caf9;
+            flex: 1;
+            min-width: 280px;
+            text-align: center;
+        }
+
+        .action-card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .action-card p {
+            font-size: 15px;
+            color: #616161;
+        }
+
+        .action-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        
+        .action-btn.primary { background-color: var(--primary-color); }
+        .action-btn.primary:hover { background-color: #2c387e; }
+        .action-btn.secondary { background-color: #757575; }
+        .action-btn.secondary:hover { background-color: #5d5d5d; }
+        .action-btn.info { background-color: var(--info-color); }
+        .action-btn.info:hover { background-color: #0277bd; }
+
+        .module-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-container">
+        <div id="login-card">
+            <img id="app-logo" src="https://transideal.com.br/wp-content/uploads/2021/08/logo-transideal.png" alt="Logo Trans Ideal" style="margin-bottom: 20px;">
+            <h2>Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Usuário:</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="submit-btn primary">Entrar</button>
+            </form>
+            <p id="login-error" style="color: var(--danger-color); margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <div id="app-container" style="display: none;">
+        <header class="header-container"></header>
+
+        <nav class="tabs"></nav>
+
+        <main class="container">
+            <div id="checklist-view" class="view"></div>
+            <div id="drivers-view" class="view"></div>
+            <div id="vehicles-view" class="view"></div>
+            <div id="tires-view" class="view"></div>
+            <div id="maintenance-view" class="view"></div>
+            <div id="fueling-view" class="view"></div>
+            <div id="service-orders-view" class="view"></div>
+            <div id="reports-view" class="view"></div>
+            <div id="users-view" class="view"></div>
+        </main>
+    </div>
+
+    <div id="checklist-detail-modal" class="modal"></div>
+    <div id="mount-tire-modal" class="modal"></div>
+    <div id="tire-service-modal" class="modal"></div>
+    <div id="service-order-detail-modal" class="modal"></div>
+    <div id="tire-move-modal" class="modal"></div>
+    <div id="tire-repair-modal" class="modal"></div>
+    <div id="tire-scrap-modal" class="modal"></div>
+    <div id="vehicle-history-modal" class="modal"></div>
+
+    <div id="form-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="form-modal-title"></h3>
+                <button class="modal-close" onclick="closeModal('form-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- FUNÇÕES DE UTILIDADE E ARMAZENAMENTO ---
+        const getFromStorage = (key) => JSON.parse(localStorage.getItem(key)) || [];
+        const saveToStorage = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+        let checklistIdCounter = parseInt(localStorage.getItem('checklistIdCounter')) || 0;
+        let driverIdCounter = parseInt(localStorage.getItem('driverIdCounter')) || 0;
+        let vehicleIdCounter = parseInt(localStorage.getItem('vehicleIdCounter')) || 0;
+        let tireIdCounter = parseInt(localStorage.getItem('tireIdCounter')) || 0;
+        let tireServiceIdCounter = parseInt(localStorage.getItem('tireServiceIdCounter')) || 0;
+        let fuelingIdCounter = parseInt(localStorage.getItem('fuelingIdCounter')) || 0;
+        let maintenanceIdCounter = parseInt(localStorage.getItem('maintenanceIdCounter')) || 0;
+        let serviceOrderIdCounter = parseInt(localStorage.getItem('serviceOrderIdCounter')) || 0;
+        let userIdCounter = parseInt(localStorage.getItem('userIdCounter')) || 0;
+        
+        let loggedInUser = null;
+
+        const allModules = ['checklist', 'drivers', 'vehicles', 'tires', 'maintenance', 'fueling', 'service-orders', 'reports', 'users'];
+        const moduleTranslations = {
+            'checklist': 'Checklist',
+            'drivers': 'Motoristas',
+            'vehicles': 'Veículos',
+            'tires': 'Pneus',
+            'maintenance': 'Manutenção',
+            'fueling': 'Abastecimento',
+            'service-orders': 'Ordens de Serviço',
+            'reports': 'Relatórios',
+            'users': 'Usuários'
+        };
+
+        const newChecklistItems = [
+            "BUZINA", "CINTO DE SEGURANÇA", "QUEBRA SOL", "RETROVISOR INTERNO", "RETROVISOR LD", "RETROVISOR LE", "LIMPADOR DE PARA-BRISA",
+            "FAROL BAIXO", "FAROL ALTO", "FAROL AUXILIAR", "MEIA LUZ", "LUZ DO TETO", "LUZ DE FREIO", "LUZ DE RÉ", "LUZ DA PLACA",
+            "LUZES DO PAINEL", "LUZ DE SETA LD", "LUZ DE SETA LE", "PISCA ALERTA", "LUZES DO BAÚ", "LUZ INTERNA BAÚ", "TACOGRAFO",
+            "FREIOS", "PNEUS/ESTADO/CALIBRAGEM", "ÁGUA DO RADIADOR", "ÓLEO DO MOTOR", "MACACO", "CHAVE DE RODA", "TRIANGULO DE SINALIZAÇÃO",
+            "EXTINTOR DE INCÊNDIO", "PORTA MOTORISTA", "VIDROS DAS PORTAS", "PORTA DO PASSAGEIRO", "TRAVA DO BAÚ", "TECLADO RASTREADOR",
+            "BANCOS ENCOSTO/ASSENTOS", "PARACHOQUE DIANTEIRO", "PARACHOQUE TRASEIRO", "LATARIA CABINE", "INTERCLIMA", "AR CONDICIONADO",
+            "AR FRIO/QUENTE"
+        ];
+        
+        const tirePositions = ['Dianteiro Esquerdo', 'Dianteiro Direito', 'Traseiro Externo Esquerdo', 'Traseiro Interno Esquerdo', 'Traseiro Externo Direito', 'Traseiro Interno Direito', 'Estepe'];
+
+        // Função de inicialização
+        window.onload = () => {
+            initializeUsers();
+            setupLoginForm();
+        };
+
+        function initializeUsers() {
+            let users = getFromStorage('users');
+            if (users.length === 0) {
+                const adminUser = {
+                    id: ++userIdCounter,
+                    username: 'admin',
+                    password: '123',
+                    name: 'Administrador',
+                    isAdmin: true,
+                    modules: allModules
+                };
+                saveToStorage('users', [adminUser]);
+                localStorage.setItem('userIdCounter', userIdCounter);
+            }
+        }
+
+        // --- FUNÇÕES DE LOGIN E LOGOUT ---
+        function setupLoginForm() {
+            const loginForm = document.getElementById('login-form');
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const users = getFromStorage('users');
+                const user = users.find(u => u.username === username && u.password === password);
+                const errorMessage = document.getElementById('login-error');
+
+                if (user) {
+                    loggedInUser = user;
+                    document.getElementById('login-container').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                    setupApp();
+                    errorMessage.textContent = '';
+                } else {
+                    errorMessage.textContent = 'Usuário ou senha incorretos.';
+                }
+            });
+        }
+
+        function logout() {
+            loggedInUser = null;
+            document.getElementById('app-container').style.display = 'none';
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('login-error').textContent = '';
+        }
+
+        // --- FUNÇÕES DE INICIALIZAÇÃO E LAYOUT (MODIFICADA) ---
+        function setupApp() {
+            const headerContainer = document.querySelector('.header-container');
+            const logoutBtn = document.createElement('button');
+            logoutBtn.classList.add('logout-btn');
+            logoutBtn.textContent = 'Sair';
+            logoutBtn.onclick = logout;
+            headerContainer.innerHTML = `
+                <img id="app-logo" src="https://transideal.com.br/wp-content/uploads/2021/08/logo-transideal.png" alt="Logo Trans Ideal" style="margin-right: 25px;">
+                <div class="header-title-group">
+                    <h1>Trans Ideal Transportes Ltda</h1>
+                    <p class="header-subtitle">Gestão de Frota</p>
+                </div>
+            `;
+            headerContainer.appendChild(logoutBtn);
+
+            const tabsContainer = document.querySelector('.tabs');
+            tabsContainer.innerHTML = '';
+            const userModules = loggedInUser.modules;
+
+            userModules.forEach(module => {
+                const tabButton = document.createElement('button');
+                tabButton.classList.add('tab-button');
+                tabButton.textContent = moduleTranslations[module];
+                tabButton.onclick = () => showView(module);
+                tabsContainer.appendChild(tabButton);
+            });
+
+            if (userModules.length > 0) {
+                showView(userModules[0]);
+            }
+        }
+        
+        function showView(viewId) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            const tabButton = document.querySelector(`.tab-button[onclick*="showView('${viewId}')"]`);
+            if (tabButton) {
+                tabButton.classList.add('active');
+            }
+            const activeView = document.getElementById(`${viewId}-view`);
+            if (activeView) {
+                activeView.classList.add('active');
+            }
+
+            switch (viewId) {
+                case 'checklist': renderChecklistScreen(); break;
+                case 'drivers': renderDriversScreen(); break;
+                case 'vehicles': renderVehiclesScreen(); break;
+                case 'tires': renderTiresScreen(); break;
+                case 'maintenance': renderMaintenanceScreen(); break;
+                case 'fueling': renderFuelingScreen(); break;
+                case 'service-orders': renderServiceOrdersScreen(); break;
+                case 'reports': renderReportsScreen(); break;
+                case 'users': renderUsersScreen(); break;
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+        }
+        
+        function getDriverNameById(id) {
+            const drivers = getFromStorage('drivers');
+            const driver = drivers.find(d => d.id == id);
+            return driver ? driver.name : "Desconhecido";
+        }
+        
+        function getVehicleModelByPlate(plate) {
+            const vehicles = getFromStorage('vehicles');
+            const vehicle = vehicles.find(v => v.plate === plate);
+            return vehicle ? vehicle.model : "Desconhecido";
+        }
+        
+        function getVehicleIdByPlate(plate) {
+            const vehicles = getFromStorage('vehicles');
+            const vehicle = vehicles.find(v => v.plate === plate);
+            return vehicle ? vehicle.id : null;
+        }
+
+        function getTireInfoById(id) {
+            const tires = getFromStorage('tires');
+            const tire = tires.find(t => t.id == id);
+            return tire ? `${tire.brand} ${tire.model} - ${tire.serialNumber}` : "Desconhecido";
+        }
+        
+        function populateDriverSelects() {
+            const drivers = getFromStorage('drivers');
+            const selects = document.querySelectorAll('select.driver-select');
+            selects.forEach(select => {
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="">Selecione um motorista...</option>';
+                if (drivers.length > 0) {
+                    drivers.forEach(driver => {
+                        const option = document.createElement('option');
+                        option.value = driver.id;
+                        option.textContent = driver.name;
+                        select.appendChild(option);
+                    });
+                    select.disabled = false;
+                    select.value = selectedValue;
+                } else {
+                    select.innerHTML = '<option value="">Nenhum motorista cadastrado</option>';
+                    select.disabled = true;
+                }
+            });
+        }
+
+        function populateVehicleSelects() {
+            const vehicles = getFromStorage('vehicles');
+            const selects = document.querySelectorAll('select.vehicle-select');
+            selects.forEach(select => {
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="">Selecione um veículo...</option>';
+                if (vehicles.length > 0) {
+                    vehicles.forEach(vehicle => {
+                        const option = document.createElement('option');
+                        option.value = vehicle.plate;
+                        option.textContent = `${vehicle.plate} - ${vehicle.model}`;
+                        select.appendChild(option);
+                    });
+                    select.disabled = false;
+                    select.value = selectedValue;
+                } else {
+                    select.innerHTML = '<option value="">Nenhum veículo cadastrado</option>';
+                    select.disabled = true;
+                }
+            });
+        }
+        
+        function populateTireSelects(selectId) {
+            const tires = getFromStorage('tires');
+            const select = document.getElementById(selectId);
+            const selectedValue = select.value;
+            select.innerHTML = '<option value="">Selecione um pneu...</option>';
+            const availableTires = tires.filter(t => t.status === 'Em Estoque');
+            if (availableTires.length > 0) {
+                availableTires.forEach(tire => {
+                    const option = document.createElement('option');
+                    option.value = tire.id;
+                    option.textContent = `${tire.brand} ${tire.model} - ${tire.serialNumber} (${tire.status})`;
+                    select.appendChild(option);
+                });
+                select.disabled = false;
+                select.value = selectedValue;
+            } else {
+                select.innerHTML = '<option value="">Nenhum pneu em estoque</option>';
+                select.disabled = true;
+            }
+        }
+
+        function populateTireStockSelects() {
+            const tires = getFromStorage('tires');
+            const selects = document.querySelectorAll('.tire-stock-select');
+            selects.forEach(select => {
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="">Selecione um pneu...</option>';
+                const stockTires = tires.filter(t => t.status === 'Em Estoque');
+                if (stockTires.length > 0) {
+                    stockTires.forEach(tire => {
+                        const option = document.createElement('option');
+                        option.value = tire.id;
+                        option.textContent = `${tire.brand} ${tire.model} - ${tire.serialNumber}`;
+                        select.appendChild(option);
+                    });
+                    select.disabled = false;
+                    select.value = selectedValue;
+                } else {
+                    select.innerHTML = '<option value="">Nenhum pneu em estoque</option>';
+                    select.disabled = true;
+                }
+            });
+        }
+        
+        function populateVehicleMountedTires(vehiclePlate) {
+            const tires = getFromStorage('tires');
+            const tbody = document.getElementById('vehicle-mounted-tires-body');
+            tbody.innerHTML = '';
+            const mountedTires = tires.filter(t => t.status === 'Montado' && t.vehiclePlate === vehiclePlate);
+            if (mountedTires.length > 0) {
+                mountedTires.forEach(tire => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${tire.brand} ${tire.model}</td>
+                        <td>${tire.serialNumber}</td>
+                        <td>${tire.position}</td>
+                        <td>${tire.mileageMounted ? `${tire.mileageMounted} km` : 'N/A'}</td>
+                        <td class="action-column">
+                            ${loggedInUser.isAdmin ? `<button class="action-button danger" onclick="unmountTire(${tire.id})">Desmontar</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="5">Nenhum pneu montado neste veículo.</td></tr>`;
+            }
+        }
+        
+        // --- FUNÇÕES DE RENDERIZAÇÃO E MANIPULAÇÃO DE DADOS ---
+
+        // ################### MÓDULO DE CHECKLIST ###################
+        function renderChecklistScreen() {
+            const checklistView = document.getElementById('checklist-view');
+            const drivers = getFromStorage('drivers');
+            const vehicles = getFromStorage('vehicles');
+            const checklists = getFromStorage('checklists');
+
+            checklistView.innerHTML = `
+                <div class="form-card checklist-form-card">
+                    <h2>Registrar Checklist</h2>
+                    <form id="checklist-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="checklist-date">Data:</label>
+                                <input type="date" id="checklist-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="checklist-driver">Motorista:</label>
+                                <select id="checklist-driver" class="driver-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="checklist-vehicle">Veículo:</label>
+                                <select id="checklist-vehicle" class="vehicle-select" required></select>
+                            </div>
+                        </div>
+                        <div class="checklist-table-wrapper">
+                            <table class="checklist-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Condição</th>
+                                        <th>Observações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="checklist-items-body"></tbody>
+                            </table>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Checklist</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card checklist-history-card">
+                    <h2>Histórico de Checklists</h2>
+                    <table id="checklist-history-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Veículo</th>
+                                <th>Motorista</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checklist-history-body"></tbody>
+                    </table>
+                </div>
+            `;
+
+            populateDriverSelects();
+            populateVehicleSelects();
+            renderChecklistItems();
+            renderChecklistHistory();
+
+            document.getElementById('checklist-form').addEventListener('submit', handleChecklistSubmit);
+        }
+
+        function renderChecklistItems() {
+            const tbody = document.getElementById('checklist-items-body');
+            tbody.innerHTML = '';
+            newChecklistItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item}</td>
+                    <td class="conditions-cell">
+                        <input type="hidden" name="condition" value="ok" data-item="${item}">
+                        <button type="button" class="status-btn selected-good" onclick="selectCondition(this, 'ok')">OK</button>
+                        <button type="button" class="status-btn" onclick="selectCondition(this, 'regular')">Regular</button>
+                        <button type="button" class="status-btn" onclick="selectCondition(this, 'nok')">NOK</button>
+                    </td>
+                    <td class="comments-cell">
+                        <textarea name="comments" rows="1" placeholder="Observações..." data-item="${item}"></textarea>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function selectCondition(button, condition) {
+            const row = button.closest('tr');
+            const hiddenInput = row.querySelector('input[name="condition"]');
+            const buttons = row.querySelectorAll('.status-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('selected-good', 'selected-regular', 'selected-bad'));
+            
+            if (condition === 'ok') {
+                button.classList.add('selected-good');
+            } else if (condition === 'regular') {
+                button.classList.add('selected-regular');
+            } else if (condition === 'nok') {
+                button.classList.add('selected-bad');
+            }
+            
+            hiddenInput.value = condition;
+        }
+
+        function handleChecklistSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const date = form.elements['checklist-date'].value;
+            const driverId = form.elements['checklist-driver'].value;
+            const vehiclePlate = form.elements['checklist-vehicle'].value;
+            const items = [];
+            
+            const rows = document.getElementById('checklist-items-body').querySelectorAll('tr');
+            rows.forEach(row => {
+                const item = row.querySelector('input[name="condition"]').dataset.item;
+                const condition = row.querySelector('input[name="condition"]').value;
+                const comments = row.querySelector('textarea[name="comments"]').value;
+                items.push({ item, condition, comments });
+            });
+
+            const newChecklist = {
+                id: ++checklistIdCounter,
+                date,
+                driverId: parseInt(driverId),
+                vehiclePlate,
+                items,
+                user: loggedInUser.name
+            };
+
+            const checklists = getFromStorage('checklists');
+            checklists.push(newChecklist);
+            saveToStorage('checklists', checklists);
+            localStorage.setItem('checklistIdCounter', checklistIdCounter);
+            
+            alert('Checklist salvo com sucesso!');
+            renderChecklistHistory();
+            form.reset();
+            renderChecklistItems();
+        }
+
+        function renderChecklistHistory() {
+            const tbody = document.getElementById('checklist-history-body');
+            tbody.innerHTML = '';
+            const checklists = getFromStorage('checklists').reverse();
+            if (checklists.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Nenhum checklist registrado.</td></tr>';
+                return;
+            }
+            checklists.forEach(checklist => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${checklist.date}</td>
+                    <td>${getVehicleModelByPlate(checklist.vehiclePlate)} (${checklist.vehiclePlate})</td>
+                    <td>${getDriverNameById(checklist.driverId)}</td>
+                    <td class="action-column">
+                        <button class="action-button info" onclick="viewChecklistDetail(${checklist.id})">Visualizar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewChecklistDetail(id) {
+            const checklists = getFromStorage('checklists');
+            const checklist = checklists.find(c => c.id === id);
+            if (!checklist) return;
+
+            const modal = document.getElementById('checklist-detail-modal');
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Detalhes do Checklist</h3>
+                        <button class="modal-close" onclick="closeModal('checklist-detail-modal')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Data:</strong> ${checklist.date}</p>
+                        <p><strong>Veículo:</strong> ${getVehicleModelByPlate(checklist.vehiclePlate)} (${checklist.vehiclePlate})</p>
+                        <p><strong>Motorista:</strong> ${getDriverNameById(checklist.driverId)}</p>
+                        <p><strong>Registrado por:</strong> ${checklist.user}</p>
+                        <hr>
+                        <h4>Itens Verificados:</h4>
+                        <table style="margin-top: 15px;">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Condição</th>
+                                    <th>Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${checklist.items.map(item => `
+                                    <tr>
+                                        <td>${item.item}</td>
+                                        <td><span class="status-${item.condition === 'ok' ? 'ok' : 'nok'}">${item.condition.toUpperCase()}</span></td>
+                                        <td>${item.comments || 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ################### MÓDULO DE MOTORISTAS ###################
+        function renderDriversScreen() {
+            const driversView = document.getElementById('drivers-view');
+            driversView.innerHTML = `
+                <div class="form-card driver-form-card">
+                    <h2>Adicionar Motorista</h2>
+                    <form id="driver-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="driver-name">Nome:</label>
+                                <input type="text" id="driver-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-cnh">CNH:</label>
+                                <input type="text" id="driver-cnh" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-validity">Validade da CNH:</label>
+                                <input type="date" id="driver-validity" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Motorista</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card driver-history-card">
+                    <h2>Motoristas Cadastrados</h2>
+                    <table id="drivers-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>CNH</th>
+                                <th>Validade CNH</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drivers-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('driver-form').addEventListener('submit', handleDriverSubmit);
+            renderDriversTable();
+        }
+
+        function handleDriverSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const name = form.elements['driver-name'].value;
+            const cnh = form.elements['driver-cnh'].value;
+            const validity = form.elements['driver-validity'].value;
+
+            const newDriver = {
+                id: ++driverIdCounter,
+                name,
+                cnh,
+                validity
+            };
+
+            const drivers = getFromStorage('drivers');
+            drivers.push(newDriver);
+            saveToStorage('drivers', drivers);
+            localStorage.setItem('driverIdCounter', driverIdCounter);
+            
+            alert('Motorista cadastrado com sucesso!');
+            form.reset();
+            renderDriversTable();
+            populateDriverSelects();
+        }
+
+        function renderDriversTable() {
+            const tbody = document.getElementById('drivers-table-body');
+            tbody.innerHTML = '';
+            const drivers = getFromStorage('drivers');
+            if (drivers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Nenhum motorista cadastrado.</td></tr>';
+                return;
+            }
+            drivers.forEach(driver => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${driver.name}</td>
+                    <td>${driver.cnh}</td>
+                    <td>${driver.validity}</td>
+                    <td class="action-column">
+                        ${loggedInUser.isAdmin ? `<button class="action-button danger" onclick="deleteDriver(${driver.id})">Excluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function deleteDriver(id) {
+            if (confirm('Tem certeza que deseja excluir este motorista?')) {
+                let drivers = getFromStorage('drivers');
+                drivers = drivers.filter(d => d.id !== id);
+                saveToStorage('drivers', drivers);
+                renderDriversTable();
+                populateDriverSelects();
+                alert('Motorista excluído com sucesso!');
+            }
+        }
+        
+        // ################### MÓDULO DE VEÍCULOS ###################
+        function renderVehiclesScreen() {
+            const vehiclesView = document.getElementById('vehicles-view');
+            vehiclesView.innerHTML = `
+                <div class="form-card vehicle-form-card">
+                    <h2>Cadastrar Veículo</h2>
+                    <form id="vehicle-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="vehicle-plate">Placa:</label>
+                                <input type="text" id="vehicle-plate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="vehicle-model">Modelo:</label>
+                                <input type="text" id="vehicle-model" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="vehicle-year">Ano:</label>
+                                <input type="number" id="vehicle-year" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="vehicle-current-mileage">Quilometragem Atual:</label>
+                                <input type="number" id="vehicle-current-mileage" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Veículo</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card vehicle-history-card">
+                    <h2>Veículos Cadastrados</h2>
+                    <table id="vehicles-table">
+                        <thead>
+                            <tr>
+                                <th>Placa</th>
+                                <th>Modelo</th>
+                                <th>Ano</th>
+                                <th>Km Atual</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicles-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('vehicle-form').addEventListener('submit', handleVehicleSubmit);
+            renderVehiclesTable();
+        }
+
+        function handleVehicleSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const plate = form.elements['vehicle-plate'].value.toUpperCase();
+            const model = form.elements['vehicle-model'].value;
+            const year = form.elements['vehicle-year'].value;
+            const mileage = form.elements['vehicle-current-mileage'].value;
+
+            const newVehicle = {
+                id: ++vehicleIdCounter,
+                plate,
+                model,
+                year: parseInt(year),
+                mileage: parseInt(mileage)
+            };
+
+            const vehicles = getFromStorage('vehicles');
+            vehicles.push(newVehicle);
+            saveToStorage('vehicles', vehicles);
+            localStorage.setItem('vehicleIdCounter', vehicleIdCounter);
+
+            alert('Veículo cadastrado com sucesso!');
+            form.reset();
+            renderVehiclesTable();
+            populateVehicleSelects();
+        }
+
+        function renderVehiclesTable() {
+            const tbody = document.getElementById('vehicles-table-body');
+            tbody.innerHTML = '';
+            const vehicles = getFromStorage('vehicles');
+            if (vehicles.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">Nenhum veículo cadastrado.</td></tr>';
+                return;
+            }
+            vehicles.forEach(vehicle => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${vehicle.plate}</td>
+                    <td>${vehicle.model}</td>
+                    <td>${vehicle.year}</td>
+                    <td>${vehicle.mileage} km</td>
+                    <td class="action-column">
+                        <button class="action-button info" onclick="viewVehicleHistory(${vehicle.id})">Histórico</button>
+                        ${loggedInUser.isAdmin ? `<button class="action-button danger" onclick="deleteVehicle(${vehicle.id})">Excluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function deleteVehicle(id) {
+            if (confirm('Tem certeza que deseja excluir este veículo? Isso excluirá todos os dados relacionados.')) {
+                let vehicles = getFromStorage('vehicles');
+                vehicles = vehicles.filter(v => v.id !== id);
+                saveToStorage('vehicles', vehicles);
+                renderVehiclesTable();
+                populateVehicleSelects();
+                alert('Veículo excluído com sucesso!');
+            }
+        }
+        
+        function viewVehicleHistory(id) {
+            const vehicles = getFromStorage('vehicles');
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+
+            const fuelings = getFromStorage('fuelings').filter(f => f.vehiclePlate === vehicle.plate);
+            const maintenances = getFromStorage('maintenances').filter(m => m.vehiclePlate === vehicle.plate);
+            const checklists = getFromStorage('checklists').filter(c => c.vehiclePlate === vehicle.plate);
+            const serviceOrders = getFromStorage('service-orders').filter(so => so.vehiclePlate === vehicle.plate);
+
+            const fuelingsHtml = fuelings.length > 0 ? `
+                <table style="width: 100%;">
+                    <thead><tr><th>Data</th><th>Km</th><th>Litros</th><th>Valor Total</th></tr></thead>
+                    <tbody>
+                        ${fuelings.map(f => `<tr><td>${f.date}</td><td>${f.mileage} km</td><td>${f.liters} L</td><td>R$ ${f.totalCost.toFixed(2)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            ` : '<p>Nenhum abastecimento registrado.</p>';
+            
+            const maintenancesHtml = maintenances.length > 0 ? `
+                <table style="width: 100%;">
+                    <thead><tr><th>Data</th><th>Km</th><th>Tipo</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                        ${maintenances.map(m => `<tr><td>${m.date}</td><td>${m.mileage} km</td><td>${m.type}</td><td>${m.description}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            ` : '<p>Nenhuma manutenção registrada.</p>';
+            
+            const checklistsHtml = checklists.length > 0 ? `
+                <table style="width: 100%;">
+                    <thead><tr><th>Data</th><th>Motorista</th></tr></thead>
+                    <tbody>
+                        ${checklists.map(c => `<tr><td>${c.date}</td><td>${getDriverNameById(c.driverId)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            ` : '<p>Nenhum checklist registrado.</p>';
+            
+            const serviceOrdersHtml = serviceOrders.length > 0 ? `
+                <table style="width: 100%;">
+                    <thead><tr><th>Nº OS</th><th>Data</th><th>Tipo</th><th>Status</th></tr></thead>
+                    <tbody>
+                        ${serviceOrders.map(so => `<tr><td>${so.id}</td><td>${so.date}</td><td>${so.type}</td><td>${so.status}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            ` : '<p>Nenhuma ordem de serviço registrada.</p>';
+
+            const modal = document.getElementById('vehicle-history-modal');
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Histórico do Veículo: ${vehicle.plate} - ${vehicle.model}</h3>
+                        <button class="modal-close" onclick="closeModal('vehicle-history-modal')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <h4>Dados do Veículo</h4>
+                        <p><strong>Placa:</strong> ${vehicle.plate}</p>
+                        <p><strong>Modelo:</strong> ${vehicle.model}</p>
+                        <p><strong>Ano:</strong> ${vehicle.year}</p>
+                        <p><strong>Quilometragem Atual:</strong> ${vehicle.mileage} km</p>
+                        
+                        <hr style="margin: 20px 0;">
+                        
+                        <h4>Histórico de Abastecimentos</h4>
+                        ${fuelingsHtml}
+                        
+                        <hr style="margin: 20px 0;">
+                        
+                        <h4>Histórico de Manutenções</h4>
+                        ${maintenancesHtml}
+                        
+                        <hr style="margin: 20px 0;">
+                        
+                        <h4>Histórico de Checklists</h4>
+                        ${checklistsHtml}
+
+                        <hr style="margin: 20px 0;">
+
+                        <h4>Ordens de Serviço</h4>
+                        ${serviceOrdersHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ################### MÓDULO DE PNEUS ###################
+        function renderTiresScreen() {
+            const tiresView = document.getElementById('tires-view');
+            tiresView.innerHTML = `
+                <div id="tire-actions-container">
+                    <div class="action-card">
+                        <h3>Montar Pneu</h3>
+                        <p>Registre a montagem de um pneu em um veículo.</p>
+                        <button class="action-btn primary" onclick="openMountTireModal()">Montar Pneu</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Desmontar Pneu</h3>
+                        <p>Registre a desmontagem de um pneu de um veículo.</p>
+                        <button class="action-btn secondary" onclick="openUnmountTireModal()">Desmontar Pneu</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Gerenciar Pneus</h3>
+                        <p>Cadastre, edite e gerencie o status dos pneus.</p>
+                        <button class="action-btn info" onclick="openTireManagementModal()">Gerenciar Pneus</button>
+                    </div>
+                </div>
+
+                <div class="history-card tire-history-card">
+                    <h2>Histórico de Serviços de Pneus</h2>
+                    <table id="tire-service-history-table">
+                        <thead>
+                            <tr>
+                                <th>ID Serviço</th>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Veículo</th>
+                                <th>Pneu</th>
+                                <th>Observações</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tire-service-history-body"></tbody>
+                    </table>
+                </div>
+            `;
+            renderTireServiceHistory();
+        }
+
+        function openMountTireModal() {
+            const modal = document.getElementById('form-modal');
+            document.getElementById('form-modal-title').textContent = 'Montar Pneu';
+            const modalBody = modal.querySelector('.modal-body');
+            modalBody.innerHTML = `
+                <form id="mount-tire-form">
+                    <div class="form-group">
+                        <label for="mount-vehicle-plate">Veículo:</label>
+                        <select id="mount-vehicle-plate" class="vehicle-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mount-tire-id">Pneu (Em Estoque):</label>
+                        <select id="mount-tire-id" class="tire-stock-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mount-position">Posição:</label>
+                        <select id="mount-position" required>
+                            <option value="">Selecione a posição...</option>
+                            ${tirePositions.map(pos => `<option value="${pos}">${pos}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mount-mileage">Quilometragem atual do veículo:</label>
+                        <input type="number" id="mount-mileage" min="0" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn primary">Montar</button>
+                        <button type="button" class="submit-btn cancel-btn" onclick="closeModal('form-modal')">Cancelar</button>
+                    </div>
+                </form>
+            `;
+            populateVehicleSelects();
+            populateTireStockSelects();
+            document.getElementById('mount-tire-form').addEventListener('submit', handleMountTire);
+            modal.style.display = 'flex';
+        }
+
+        function handleMountTire(event) {
+            event.preventDefault();
+            const form = event.target;
+            const vehiclePlate = form.elements['mount-vehicle-plate'].value;
+            const tireId = parseInt(form.elements['mount-tire-id'].value);
+            const position = form.elements['mount-position'].value;
+            const mileage = parseInt(form.elements['mount-mileage'].value);
+            
+            let tires = getFromStorage('tires');
+            let vehicles = getFromStorage('vehicles');
+            let tireServices = getFromStorage('tire-services');
+            
+            const tire = tires.find(t => t.id === tireId);
+            const vehicle = vehicles.find(v => v.plate === vehiclePlate);
+
+            if (!tire || !vehicle) {
+                alert('Dados inválidos. Verifique o veículo e o pneu selecionado.');
+                return;
+            }
+
+            tire.status = 'Montado';
+            tire.position = position;
+            tire.vehiclePlate = vehiclePlate;
+            tire.mileageMounted = mileage;
+            vehicle.mileage = mileage;
+
+            const newService = {
+                id: ++tireServiceIdCounter,
+                date: new Date().toISOString().slice(0, 10),
+                type: 'Montagem',
+                vehiclePlate,
+                tireId,
+                mileage,
+                position,
+                details: `Pneu montado na posição ${position}`
+            };
+            tireServices.push(newService);
+
+            saveToStorage('tires', tires);
+            saveToStorage('vehicles', vehicles);
+            saveToStorage('tire-services', tireServices);
+            localStorage.setItem('tireServiceIdCounter', tireServiceIdCounter);
+
+            alert('Pneu montado com sucesso!');
+            closeModal('form-modal');
+            renderTiresScreen();
+        }
+
+        function openUnmountTireModal() {
+            const modal = document.getElementById('form-modal');
+            document.getElementById('form-modal-title').textContent = 'Desmontar Pneu';
+            const modalBody = modal.querySelector('.modal-body');
+            modalBody.innerHTML = `
+                <form id="unmount-tire-form">
+                    <div class="form-group">
+                        <label for="unmount-vehicle-plate">Veículo:</label>
+                        <select id="unmount-vehicle-plate" class="vehicle-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="unmount-tire-id">Pneu Montado:</label>
+                        <select id="unmount-tire-id" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="unmount-mileage">Quilometragem de Desmontagem:</label>
+                        <input type="number" id="unmount-mileage" min="0" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn primary">Desmontar</button>
+                        <button type="button" class="submit-btn cancel-btn" onclick="closeModal('form-modal')">Cancelar</button>
+                    </div>
+                </form>
+            `;
+            populateVehicleSelects();
+            document.getElementById('unmount-vehicle-plate').addEventListener('change', (e) => populateMountedTires(e.target.value, 'unmount-tire-id'));
+            document.getElementById('unmount-tire-form').addEventListener('submit', handleUnmountTire);
+            modal.style.display = 'flex';
+        }
+
+        function populateMountedTires(vehiclePlate, selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Selecione um pneu...</option>';
+            const tires = getFromStorage('tires').filter(t => t.status === 'Montado' && t.vehiclePlate === vehiclePlate);
+            if (tires.length > 0) {
+                tires.forEach(tire => {
+                    const option = document.createElement('option');
+                    option.value = tire.id;
+                    option.textContent = `${tire.brand} ${tire.model} - ${tire.serialNumber} (${tire.position})`;
+                    select.appendChild(option);
+                });
+                select.disabled = false;
+            } else {
+                select.innerHTML = '<option value="">Nenhum pneu montado neste veículo</option>';
+                select.disabled = true;
+            }
+        }
+        
+        function handleUnmountTire(event) {
+            event.preventDefault();
+            const form = event.target;
+            const vehiclePlate = form.elements['unmount-vehicle-plate'].value;
+            const tireId = parseInt(form.elements['unmount-tire-id'].value);
+            const mileage = parseInt(form.elements['unmount-mileage'].value);
+
+            let tires = getFromStorage('tires');
+            let vehicles = getFromStorage('vehicles');
+            let tireServices = getFromStorage('tire-services');
+
+            const tire = tires.find(t => t.id === tireId);
+            const vehicle = vehicles.find(v => v.plate === vehiclePlate);
+
+            if (!tire || !vehicle) {
+                alert('Dados inválidos. Verifique o veículo e o pneu selecionado.');
+                return;
+            }
+
+            tire.status = 'Em Estoque';
+            const position = tire.position;
+            const mileageMounted = tire.mileageMounted;
+            tire.position = null;
+            tire.vehiclePlate = null;
+            tire.mileageMounted = null;
+            vehicle.mileage = mileage;
+            
+            const newService = {
+                id: ++tireServiceIdCounter,
+                date: new Date().toISOString().slice(0, 10),
+                type: 'Desmontagem',
+                vehiclePlate,
+                tireId,
+                mileage,
+                position,
+                details: `Pneu desmontado da posição ${position}`
+            };
+            tireServices.push(newService);
+
+            saveToStorage('tires', tires);
+            saveToStorage('vehicles', vehicles);
+            saveToStorage('tire-services', tireServices);
+            localStorage.setItem('tireServiceIdCounter', tireServiceIdCounter);
+
+            alert('Pneu desmontado com sucesso!');
+            closeModal('form-modal');
+            renderTiresScreen();
+        }
+
+        function openTireManagementModal() {
+            const modal = document.getElementById('form-modal');
+            document.getElementById('form-modal-title').textContent = 'Gerenciar Pneus';
+            const modalBody = modal.querySelector('.modal-body');
+            
+            modalBody.innerHTML = `
+                <div class="form-card">
+                    <h3>Cadastrar Novo Pneu</h3>
+                    <form id="new-tire-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tire-serial">Número de Série:</label>
+                                <input type="text" id="tire-serial" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tire-brand">Marca:</label>
+                                <input type="text" id="tire-brand" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tire-model">Modelo:</label>
+                                <input type="text" id="tire-model" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn success">Cadastrar Pneu</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card" style="margin-top: 25px;">
+                    <h3>Pneus Cadastrados</h3>
+                    <table id="tires-list-table">
+                        <thead>
+                            <tr>
+                                <th>Nº Série</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Status</th>
+                                <th>Localização</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tires-list-body"></tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('new-tire-form').addEventListener('submit', handleNewTireSubmit);
+            renderTiresListTable();
+            modal.style.display = 'flex';
+        }
+
+        function handleNewTireSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const serialNumber = form.elements['tire-serial'].value;
+            const brand = form.elements['tire-brand'].value;
+            const model = form.elements['tire-model'].value;
+
+            const newTire = {
+                id: ++tireIdCounter,
+                serialNumber,
+                brand,
+                model,
+                status: 'Em Estoque',
+                location: 'Estoque'
+            };
+
+            const tires = getFromStorage('tires');
+            tires.push(newTire);
+            saveToStorage('tires', tires);
+            localStorage.setItem('tireIdCounter', tireIdCounter);
+
+            alert('Pneu cadastrado com sucesso!');
+            form.reset();
+            renderTiresListTable();
+            populateTireSelects('mount-tire-id');
+            populateTireStockSelects();
+        }
+
+        function renderTiresListTable() {
+            const tbody = document.getElementById('tires-list-body');
+            tbody.innerHTML = '';
+            const tires = getFromStorage('tires');
+            if (tires.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">Nenhum pneu cadastrado.</td></tr>';
+                return;
+            }
+            tires.forEach(tire => {
+                const location = tire.status === 'Montado' ? `${tire.vehiclePlate} - ${tire.position}` : tire.status;
+                const statusClass = tire.status === 'Montado' ? 'status-montado' : tire.status === 'Em Estoque' ? 'status-em-estoque' : tire.status === 'Sucateado' ? 'status-sucateado' : tire.status === 'Desmontado' ? 'status-desmontado' : 'status-recapagem';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${tire.serialNumber}</td>
+                    <td>${tire.brand}</td>
+                    <td>${tire.model}</td>
+                    <td><span class="${statusClass}">${tire.status}</span></td>
+                    <td>${location}</td>
+                    <td class="action-column">
+                        ${tire.status === 'Em Estoque' ? `<button class="action-button secondary" onclick="openTireMoveModal(${tire.id})">Mover</button>` : ''}
+                        ${tire.status !== 'Sucateado' ? `<button class="action-button danger" onclick="openTireScrapModal(${tire.id})">Sucatear</button>` : ''}
+                        ${tire.status !== 'Consertado' && tire.status !== 'Sucateado' ? `<button class="action-button success" onclick="openTireRepairModal(${tire.id})">Consertar</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderTireServiceHistory() {
+            const tbody = document.getElementById('tire-service-history-body');
+            tbody.innerHTML = '';
+            const tireServices = getFromStorage('tire-services').reverse();
+            if (tireServices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">Nenhum serviço de pneu registrado.</td></tr>';
+                return;
+            }
+            tireServices.forEach(service => {
+                const tireInfo = getTireInfoById(service.tireId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${service.id}</td>
+                    <td>${service.date}</td>
+                    <td>${service.type}</td>
+                    <td>${service.vehiclePlate || 'N/A'}</td>
+                    <td>${tireInfo}</td>
+                    <td>${service.details}</td>
+                    <td class="action-column"></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // ################### MÓDULO DE MANUTENÇÃO ###################
+        function renderMaintenanceScreen() {
+            const maintenanceView = document.getElementById('maintenance-view');
+            maintenanceView.innerHTML = `
+                <div class="form-card maintenance-form-card">
+                    <h2>Registrar Manutenção</h2>
+                    <form id="maintenance-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="maintenance-date">Data:</label>
+                                <input type="date" id="maintenance-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="maintenance-vehicle">Veículo:</label>
+                                <select id="maintenance-vehicle" class="vehicle-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="maintenance-mileage">Quilometragem:</label>
+                                <input type="number" id="maintenance-mileage" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenance-type">Tipo de Serviço:</label>
+                            <input type="text" id="maintenance-type" list="maintenance-types" required>
+                            <datalist id="maintenance-types">
+                                <option value="Preventiva">
+                                <option value="Corretiva">
+                                <option value="Elétrica">
+                                <option value="Troca de Óleo">
+                                <option value="Pintura">
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenance-description">Descrição:</label>
+                            <textarea id="maintenance-description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Manutenção</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card maintenance-history-card">
+                    <h2>Histórico de Manutenções</h2>
+                    <table id="maintenance-history-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Veículo</th>
+                                <th>Quilometragem</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="maintenance-history-body"></tbody>
+                    </table>
+                </div>
+            `;
+            populateVehicleSelects();
+            document.getElementById('maintenance-form').addEventListener('submit', handleMaintenanceSubmit);
+            renderMaintenanceHistory();
+        }
+
+        function handleMaintenanceSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const date = form.elements['maintenance-date'].value;
+            const vehiclePlate = form.elements['maintenance-vehicle'].value;
+            const mileage = parseInt(form.elements['maintenance-mileage'].value);
+            const type = form.elements['maintenance-type'].value;
+            const description = form.elements['maintenance-description'].value;
+
+            const newMaintenance = {
+                id: ++maintenanceIdCounter,
+                date,
+                vehiclePlate,
+                mileage,
+                type,
+                description
+            };
+
+            const maintenances = getFromStorage('maintenances');
+            maintenances.push(newMaintenance);
+            saveToStorage('maintenances', maintenances);
+            localStorage.setItem('maintenanceIdCounter', maintenanceIdCounter);
+
+            alert('Manutenção registrada com sucesso!');
+            form.reset();
+            renderMaintenanceHistory();
+        }
+
+        function renderMaintenanceHistory() {
+            const tbody = document.getElementById('maintenance-history-body');
+            tbody.innerHTML = '';
+            const maintenances = getFromStorage('maintenances').reverse();
+            if (maintenances.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">Nenhuma manutenção registrada.</td></tr>';
+                return;
+            }
+            maintenances.forEach(m => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${m.date}</td>
+                    <td>${getVehicleModelByPlate(m.vehiclePlate)} (${m.vehiclePlate})</td>
+                    <td>${m.mileage} km</td>
+                    <td>${m.type}</td>
+                    <td>${m.description}</td>
+                    <td class="action-column">
+                        ${loggedInUser.isAdmin ? `<button class="action-button danger" onclick="deleteMaintenance(${m.id})">Excluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function deleteMaintenance(id) {
+            if (confirm('Tem certeza que deseja excluir este registro de manutenção?')) {
+                let maintenances = getFromStorage('maintenances');
+                maintenances = maintenances.filter(m => m.id !== id);
+                saveToStorage('maintenances', maintenances);
+                renderMaintenanceHistory();
+                alert('Registro de manutenção excluído com sucesso!');
+            }
+        }
+
+        // ################### MÓDULO DE ABASTECIMENTO ###################
+        function renderFuelingScreen() {
+            const fuelingView = document.getElementById('fueling-view');
+            fuelingView.innerHTML = `
+                <div class="form-card fueling-form-card">
+                    <h2>Registrar Abastecimento</h2>
+                    <form id="fueling-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fueling-date">Data:</label>
+                                <input type="date" id="fueling-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fueling-vehicle">Veículo:</label>
+                                <select id="fueling-vehicle" class="vehicle-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="fueling-mileage">Quilometragem:</label>
+                                <input type="number" id="fueling-mileage" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fueling-liters">Litros Abastecidos:</label>
+                                <input type="number" id="fueling-liters" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fueling-fuel-price">Preço por Litro (R$):</label>
+                                <input type="number" id="fueling-fuel-price" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fueling-total-cost">Custo Total (R$):</label>
+                                <input type="number" id="fueling-total-cost" min="0" step="0.01" readonly style="background-color: #e0e0e0;">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Abastecimento</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card fueling-history-card">
+                    <h2>Histórico de Abastecimentos</h2>
+                    <table id="fueling-history-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Veículo</th>
+                                <th>Quilometragem</th>
+                                <th>Litros</th>
+                                <th>Custo Total</th>
+                                <th>Média de Consumo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fueling-history-body"></tbody>
+                    </table>
+                </div>
+            `;
+            populateVehicleSelects();
+            document.getElementById('fueling-liters').addEventListener('input', updateFuelingTotal);
+            document.getElementById('fueling-fuel-price').addEventListener('input', updateFuelingTotal);
+            document.getElementById('fueling-form').addEventListener('submit', handleFuelingSubmit);
+            renderFuelingHistory();
+        }
+
+        function updateFuelingTotal() {
+            const liters = parseFloat(document.getElementById('fueling-liters').value) || 0;
+            const price = parseFloat(document.getElementById('fueling-fuel-price').value) || 0;
+            const totalCost = liters * price;
+            document.getElementById('fueling-total-cost').value = totalCost.toFixed(2);
+        }
+
+        function handleFuelingSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const date = form.elements['fueling-date'].value;
+            const vehiclePlate = form.elements['fueling-vehicle'].value;
+            const mileage = parseInt(form.elements['fueling-mileage'].value);
+            const liters = parseFloat(form.elements['fueling-liters'].value);
+            const fuelPrice = parseFloat(form.elements['fueling-fuel-price'].value);
+            const totalCost = liters * fuelPrice;
+
+            const fuelings = getFromStorage('fuelings');
+            const lastFueling = fuelings.filter(f => f.vehiclePlate === vehiclePlate).pop();
+            const lastMileage = lastFueling ? lastFueling.mileage : 0;
+            const distance = mileage - lastMileage;
+            const averageConsumption = distance > 0 ? (distance / liters).toFixed(2) : 'N/A';
+
+            const newFueling = {
+                id: ++fuelingIdCounter,
+                date,
+                vehiclePlate,
+                mileage,
+                liters,
+                fuelPrice,
+                totalCost,
+                averageConsumption
+            };
+
+            fuelings.push(newFueling);
+            saveToStorage('fuelings', fuelings);
+            localStorage.setItem('fuelingIdCounter', fuelingIdCounter);
+            
+            const vehicles = getFromStorage('vehicles');
+            const vehicle = vehicles.find(v => v.plate === vehiclePlate);
+            if(vehicle) {
+                vehicle.mileage = mileage;
+                saveToStorage('vehicles', vehicles);
+            }
+
+            alert('Abastecimento registrado com sucesso!');
+            form.reset();
+            renderFuelingHistory();
+            document.getElementById('fueling-total-cost').value = '';
+        }
+
+        function renderFuelingHistory() {
+            const tbody = document.getElementById('fueling-history-body');
+            tbody.innerHTML = '';
+            const fuelings = getFromStorage('fuelings').reverse();
+            if (fuelings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">Nenhum abastecimento registrado.</td></tr>';
+                return;
+            }
+            fuelings.forEach(f => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${f.date}</td>
+                    <td>${getVehicleModelByPlate(f.vehiclePlate)} (${f.vehiclePlate})</td>
+                    <td>${f.mileage} km</td>
+                    <td>${f.liters.toFixed(2)} L</td>
+                    <td>R$ ${f.totalCost.toFixed(2)}</td>
+                    <td>${f.averageConsumption} km/L</td>
+                    <td class="action-column">
+                        ${loggedInUser.isAdmin ? `<button class="action-button danger" onclick="deleteFueling(${f.id})">Excluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function deleteFueling(id) {
+            if (confirm('Tem certeza que deseja excluir este registro de abastecimento?')) {
+                let fuelings = getFromStorage('fuelings');
+                fuelings = fuelings.filter(f => f.id !== id);
+                saveToStorage('fuelings', fuelings);
+                renderFuelingHistory();
+                alert('Registro de abastecimento excluído com sucesso!');
+            }
+        }
+
+        // ################### MÓDULO DE ORDENS DE SERVIÇO ###################
+        function renderServiceOrdersScreen() {
+            const serviceOrdersView = document.getElementById('service-orders-view');
+            serviceOrdersView.innerHTML = `
+                <div class="form-card service-order-form-card">
+                    <h2>Abrir Ordem de Serviço</h2>
+                    <form id="service-order-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="service-order-date">Data:</label>
+                                <input type="date" id="service-order-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="service-order-vehicle">Veículo:</label>
+                                <select id="service-order-vehicle" class="vehicle-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="service-order-type">Tipo:</label>
+                                <select id="service-order-type" required>
+                                    <option value="">Selecione o tipo...</option>
+                                    <option value="Manutenção">Manutenção</option>
+                                    <option value="Serviço de Pneu">Serviço de Pneu</option>
+                                    <option value="Diversos">Diversos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="service-order-description">Descrição do Problema:</label>
+                            <textarea id="service-order-description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Abrir OS</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card service-order-history-card">
+                    <h2>Ordens de Serviço Abertas</h2>
+                    <table id="service-order-history-table">
+                        <thead>
+                            <tr>
+                                <th>Nº OS</th>
+                                <th>Data</th>
+                                <th>Veículo</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="service-order-history-body"></tbody>
+                    </table>
+                </div>
+            `;
+            populateVehicleSelects();
+            document.getElementById('service-order-form').addEventListener('submit', handleServiceOrderSubmit);
+            renderServiceOrdersTable();
+        }
+
+        function handleServiceOrderSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const date = form.elements['service-order-date'].value;
+            const vehiclePlate = form.elements['service-order-vehicle'].value;
+            const type = form.elements['service-order-type'].value;
+            const description = form.elements['service-order-description'].value;
+
+            const newServiceOrder = {
+                id: ++serviceOrderIdCounter,
+                date,
+                vehiclePlate,
+                type,
+                description,
+                status: 'Aberta'
+            };
+
+            const serviceOrders = getFromStorage('service-orders');
+            serviceOrders.push(newServiceOrder);
+            saveToStorage('service-orders', serviceOrders);
+            localStorage.setItem('serviceOrderIdCounter', serviceOrderIdCounter);
+
+            alert('Ordem de serviço aberta com sucesso!');
+            form.reset();
+            renderServiceOrdersTable();
+        }
+
+        function renderServiceOrdersTable() {
+            const tbody = document.getElementById('service-order-history-body');
+            tbody.innerHTML = '';
+            const serviceOrders = getFromStorage('service-orders').reverse();
+            if (serviceOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">Nenhuma ordem de serviço registrada.</td></tr>';
+                return;
+            }
+            serviceOrders.forEach(so => {
+                const statusClass = so.status === 'Aberta' ? 'status-aberta' : 'status-concluida';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${so.id}</td>
+                    <td>${so.date}</td>
+                    <td>${getVehicleModelByPlate(so.vehiclePlate)} (${so.vehiclePlate})</td>
+                    <td>${so.type}</td>
+                    <td><span class="${statusClass}">${so.status}</span></td>
+                    <td class="action-column">
+                        <button class="action-button info" onclick="viewServiceOrderDetail(${so.id})">Detalhes</button>
+                        ${so.status === 'Aberta' && loggedInUser.isAdmin ? `<button class="action-button success" onclick="completeServiceOrder(${so.id})">Concluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function viewServiceOrderDetail(id) {
+            const serviceOrders = getFromStorage('service-orders');
+            const so = serviceOrders.find(so => so.id === id);
+            if (!so) return;
+
+            const modal = document.getElementById('service-order-detail-modal');
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Detalhes da Ordem de Serviço #${so.id}</h3>
+                        <button class="modal-close" onclick="closeModal('service-order-detail-modal')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Data:</strong> ${so.date}</p>
+                        <p><strong>Veículo:</strong> ${getVehicleModelByPlate(so.vehiclePlate)} (${so.vehiclePlate})</p>
+                        <p><strong>Tipo:</strong> ${so.type}</p>
+                        <p><strong>Status:</strong> <span class="status-${so.status === 'Aberta' ? 'aberta' : 'concluida'}">${so.status}</span></p>
+                        <hr>
+                        <h4>Descrição:</h4>
+                        <p>${so.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function completeServiceOrder(id) {
+            if (confirm('Tem certeza que deseja concluir esta Ordem de Serviço?')) {
+                let serviceOrders = getFromStorage('service-orders');
+                const so = serviceOrders.find(s => s.id === id);
+                if (so) {
+                    so.status = 'Concluída';
+                    saveToStorage('service-orders', serviceOrders);
+                    renderServiceOrdersTable();
+                    alert('Ordem de serviço concluída com sucesso!');
+                }
+            }
+        }
+
+        // ################### MÓDULO DE RELATÓRIOS ###################
+        function renderReportsScreen() {
+            const reportsView = document.getElementById('reports-view');
+            reportsView.innerHTML = `
+                <div class="report-card report-filters">
+                    <h2>Relatórios</h2>
+                    <div class="form-group">
+                        <label for="report-type">Tipo de Relatório:</label>
+                        <select id="report-type">
+                            <option value="fueling-summary">Resumo de Abastecimentos</option>
+                            <option value="maintenance-history">Histórico de Manutenção</option>
+                            <option value="vehicle-status">Status da Frota</option>
+                            <option value="driver-performance">Desempenho de Motoristas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-vehicle">Veículo:</label>
+                        <select id="report-vehicle" class="vehicle-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-start-date">De:</label>
+                        <input type="date" id="report-start-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="report-end-date">Até:</label>
+                        <input type="date" id="report-end-date">
+                    </div>
+                    <button class="submit-btn info" onclick="generateReport()">Gerar Relatório</button>
+                </div>
+                <div class="report-card report-output">
+                    <h3>Resultado do Relatório</h3>
+                    <div id="report-output">
+                        <p>Selecione o tipo de relatório e os filtros para gerar.</p>
+                    </div>
+                </div>
+            `;
+            populateVehicleSelects();
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const vehiclePlate = document.getElementById('report-vehicle').value;
+            const startDate = document.getElementById('report-start-date').value;
+            const endDate = document.getElementById('report-end-date').value;
+            const reportOutput = document.getElementById('report-output');
+
+            let filteredData = [];
+            let reportHtml = '';
+
+            switch (reportType) {
+                case 'fueling-summary':
+                    let fuelings = getFromStorage('fuelings');
+                    if (vehiclePlate) {
+                        fuelings = fuelings.filter(f => f.vehiclePlate === vehiclePlate);
+                    }
+                    if (startDate) {
+                        fuelings = fuelings.filter(f => f.date >= startDate);
+                    }
+                    if (endDate) {
+                        fuelings = fuelings.filter(f => f.date <= endDate);
+                    }
+
+                    if (fuelings.length > 0) {
+                        const totalLiters = fuelings.reduce((sum, f) => sum + f.liters, 0);
+                        const totalCost = fuelings.reduce((sum, f) => sum + f.totalCost, 0);
+                        const initialMileage = fuelings[0].mileage;
+                        const finalMileage = fuelings[fuelings.length - 1].mileage;
+                        const totalDistance = finalMileage - initialMileage;
+                        const averageConsumption = totalDistance > 0 ? (totalDistance / totalLiters).toFixed(2) : 'N/A';
+
+                        reportHtml = `
+                            <h4>Resumo de Abastecimentos</h4>
+                            <p><strong>Veículo:</strong> ${vehiclePlate ? getVehicleModelByPlate(vehiclePlate) : 'Todos'}</p>
+                            <p><strong>Período:</strong> ${startDate || 'Início'} a ${endDate || 'Hoje'}</p>
+                            <p><strong>Total de Litros:</strong> ${totalLiters.toFixed(2)} L</p>
+                            <p><strong>Custo Total:</strong> R$ ${totalCost.toFixed(2)}</p>
+                            <p><strong>Quilometragem Percorrida:</strong> ${totalDistance} km</p>
+                            <p><strong>Média de Consumo Geral:</strong> ${averageConsumption} km/L</p>
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Veículo</th>
+                                        <th>Quilometragem</th>
+                                        <th>Litros</th>
+                                        <th>Custo Total</th>
+                                        <th>Média</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${fuelings.map(f => `
+                                        <tr>
+                                            <td>${f.date}</td>
+                                            <td>${f.vehiclePlate}</td>
+                                            <td>${f.mileage} km</td>
+                                            <td>${f.liters.toFixed(2)} L</td>
+                                            <td>R$ ${f.totalCost.toFixed(2)}</td>
+                                            <td>${f.averageConsumption} km/L</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        reportHtml = '<p>Nenhum dado encontrado para os filtros selecionados.</p>';
+                    }
+                    break;
+                case 'maintenance-history':
+                    let maintenances = getFromStorage('maintenances');
+                    if (vehiclePlate) {
+                        maintenances = maintenances.filter(m => m.vehiclePlate === vehiclePlate);
+                    }
+                    if (startDate) {
+                        maintenances = maintenances.filter(m => m.date >= startDate);
+                    }
+                    if (endDate) {
+                        maintenances = maintenances.filter(m => m.date <= endDate);
+                    }
+
+                    if (maintenances.length > 0) {
+                        reportHtml = `
+                            <h4>Histórico de Manutenções</h4>
+                            <p><strong>Veículo:</strong> ${vehiclePlate ? getVehicleModelByPlate(vehiclePlate) : 'Todos'}</p>
+                            <p><strong>Período:</strong> ${startDate || 'Início'} a ${endDate || 'Hoje'}</p>
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Veículo</th>
+                                        <th>Quilometragem</th>
+                                        <th>Tipo</th>
+                                        <th>Descrição</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${maintenances.map(m => `
+                                        <tr>
+                                            <td>${m.date}</td>
+                                            <td>${m.vehiclePlate}</td>
+                                            <td>${m.mileage} km</td>
+                                            <td>${m.type}</td>
+                                            <td>${m.description}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        reportHtml = '<p>Nenhum dado encontrado para os filtros selecionados.</p>';
+                    }
+                    break;
+                case 'vehicle-status':
+                    const vehicles = getFromStorage('vehicles');
+                    reportHtml = `
+                        <h4>Status da Frota</h4>
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Modelo</th>
+                                    <th>Ano</th>
+                                    <th>Km Atual</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${vehicles.map(v => `
+                                    <tr>
+                                        <td>${v.plate}</td>
+                                        <td>${v.model}</td>
+                                        <td>${v.year}</td>
+                                        <td>${v.mileage} km</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    break;
+                case 'driver-performance':
+                    const drivers = getFromStorage('drivers');
+                    const checklists = getFromStorage('checklists');
+                    
+                    if (drivers.length > 0) {
+                        const driverPerformance = drivers.map(driver => {
+                            const driverChecklists = checklists.filter(c => c.driverId === driver.id);
+                            const totalChecklists = driverChecklists.length;
+                            const nokChecklists = driverChecklists.filter(c => c.items.some(item => item.condition === 'nok')).length;
+                            const performance = totalChecklists > 0 ? ((totalChecklists - nokChecklists) / totalChecklists * 100).toFixed(2) : 'N/A';
+                            return {
+                                name: driver.name,
+                                total: totalChecklists,
+                                nok: nokChecklists,
+                                performance
+                            };
+                        });
+
+                        reportHtml = `
+                            <h4>Desempenho de Motoristas (Checklist)</h4>
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Motorista</th>
+                                        <th>Total de Checklists</th>
+                                        <th>Checklists com NOK</th>
+                                        <th>% de Conformidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${driverPerformance.map(dp => `
+                                        <tr>
+                                            <td>${dp.name}</td>
+                                            <td>${dp.total}</td>
+                                            <td>${dp.nok}</td>
+                                            <td>${dp.performance}%</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        reportHtml = '<p>Nenhum motorista cadastrado para gerar o relatório.</p>';
+                    }
+                    break;
+                default:
+                    reportHtml = '<p>Tipo de relatório não reconhecido.</p>';
+                    break;
+            }
+
+            reportOutput.innerHTML = reportHtml;
+        }
+
+        // ################### MÓDULO DE USUÁRIOS ###################
+        function renderUsersScreen() {
+            const usersView = document.getElementById('users-view');
+            usersView.innerHTML = `
+                <div class="form-card user-form-card">
+                    <h2>Cadastrar Novo Usuário</h2>
+                    <form id="user-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-name">Nome Completo:</label>
+                                <input type="text" id="user-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user-username">Usuário (Login):</label>
+                                <input type="text" id="user-username" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-password">Senha:</label>
+                                <input type="password" id="user-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user-is-admin">
+                                    <input type="checkbox" id="user-is-admin">
+                                    Acesso de Administrador
+                                </label>
+                            </div>
+                        </div>
+                        <h3>Permissões de Módulo</h3>
+                        <div id="module-checkboxes" class="module-checkboxes"></div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary">Salvar Usuário</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="history-card user-history-card">
+                    <h2>Usuários Cadastrados</h2>
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Usuário</th>
+                                <th>Permissões</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+            renderModuleCheckboxes();
+            document.getElementById('user-form').addEventListener('submit', handleUserSubmit);
+            renderUsersTable();
+        }
+
+        function renderModuleCheckboxes() {
+            const container = document.getElementById('module-checkboxes');
+            container.innerHTML = '';
+            allModules.forEach(module => {
+                const label = document.createElement('label');
+                label.innerHTML = `
+                    <input type="checkbox" name="module-permission" value="${module}">
+                    ${moduleTranslations[module]}
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function handleUserSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const name = form.elements['user-name'].value;
+            const username = form.elements['user-username'].value;
+            const password = form.elements['user-password'].value;
+            const isAdmin = form.elements['user-is-admin'].checked;
+            const selectedModules = Array.from(form.querySelectorAll('input[name="module-permission"]:checked')).map(cb => cb.value);
+
+            const newUser = {
+                id: ++userIdCounter,
+                name,
+                username,
+                password,
+                isAdmin,
+                modules: isAdmin ? allModules : selectedModules
+            };
+
+            const users = getFromStorage('users');
+            users.push(newUser);
+            saveToStorage('users', users);
+            localStorage.setItem('userIdCounter', userIdCounter);
+
+            alert('Usuário cadastrado com sucesso!');
+            form.reset();
+            renderUsersTable();
+            renderModuleCheckboxes();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+            const users = getFromStorage('users');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Nenhum usuário cadastrado.</td></tr>';
+                return;
+            }
+            users.forEach(user => {
+                const permissions = user.isAdmin ? 'Administrador (Todos os Módulos)' : user.modules.map(m => moduleTranslations[m]).join(', ');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.username}</td>
+                    <td>${permissions}</td>
+                    <td class="action-column">
+                        ${user.id !== loggedInUser.id && loggedInUser.isAdmin ? `<button class="action-button danger" onclick="deleteUser(${user.id})">Excluir</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function deleteUser(id) {
+            if (confirm('Tem certeza que deseja excluir este usuário?')) {
+                let users = getFromStorage('users');
+                users = users.filter(u => u.id !== id);
+                saveToStorage('users', users);
+                renderUsersTable();
+                alert('Usuário excluído com sucesso!');
+            }
+        }
+    </script>
+</body>
+</html>
